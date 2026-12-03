@@ -7,22 +7,27 @@ import '../domain/app_strings.dart';
 import '../domain/question.dart';
 import '../domain/settings_repository.dart';
 
-/// Ngôn ngữ, giao diện và cài đặt thông báo dùng chung cho toàn app.
+/// Ngôn ngữ, giao diện, thông báo và URL backend AI dùng chung cho toàn app.
 class SettingsController extends ChangeNotifier {
   SettingsController(this._repository);
 
   static const String _notificationEnabledKey = 'daily_study_notifications_enabled';
+  static const String _aiEndpointKey = 'ai_import_backend_url';
+  static const String _defaultCompileTimeEndpoint =
+  String.fromEnvironment('AI_IMPORT_URL');
 
   final SettingsRepository _repository;
 
   ContentLanguage _language = ContentLanguage.vi;
   ThemeMode _themeMode = ThemeMode.system;
   bool _notificationsEnabled = true;
+  String _aiImportUrl = _defaultCompileTimeEndpoint;
   bool _disposed = false;
 
   ContentLanguage get language => _language;
   ThemeMode get themeMode => _themeMode;
   bool get notificationsEnabled => _notificationsEnabled;
+  String get aiImportUrl => _aiImportUrl.trim();
   AppStrings get strings => AppStrings(_language);
 
   Future<void> load() async {
@@ -38,9 +43,26 @@ class SettingsController extends ChangeNotifier {
 
       final prefs = await SharedPreferences.getInstance();
       _notificationsEnabled = prefs.getBool(_notificationEnabledKey) ?? true;
+      final savedUrl = prefs.getString(_aiEndpointKey);
+      if (savedUrl != null && savedUrl.trim().isNotEmpty) {
+        _aiImportUrl = savedUrl.trim();
+      }
       _notify();
     } catch (e, st) {
       debugPrint('Không đọc được cài đặt: $e\n$st');
+    }
+  }
+
+  Future<void> setAiImportUrl(String url) async {
+    final normalized = url.trim();
+    if (normalized == _aiImportUrl) return;
+    _aiImportUrl = normalized;
+    _notify();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_aiEndpointKey, normalized);
+    } catch (e, st) {
+      debugPrint('Không lưu được URL backend AI: $e\n$st');
     }
   }
 
@@ -66,8 +88,6 @@ class SettingsController extends ChangeNotifier {
     }
   }
 
-  /// Bật/tắt thông báo nhắc chỉ tiêu & giữ chuỗi.
-  /// Trả về `false` nếu người dùng từ chối quyền thông báo trên máy.
   Future<bool> setNotificationsEnabled({
     required bool enabled,
     required int dailyGoal,
@@ -108,7 +128,6 @@ class SettingsController extends ChangeNotifier {
     return true;
   }
 
-  /// Gửi thông báo test ngay lập tức để kiểm tra hiển thị trên màn hình.
   Future<bool> sendTestNotification({
     required int dailyGoal,
     required int todayAnsweredCount,

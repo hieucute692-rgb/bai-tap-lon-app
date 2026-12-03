@@ -13,6 +13,7 @@ import 'practice_setup_screen.dart';
 import 'progress_controller.dart';
 import 'question_bank_controller.dart';
 import 'question_manager_screen.dart';
+import 'ai_import_sheet.dart';
 import 'quick_study_blocks_screen.dart';
 import 'search_questions_screen.dart';
 import 'settings_controller.dart';
@@ -247,6 +248,18 @@ class _Menu extends StatelessWidget {
                 iconGradient: const [Color(0xFF6366F1), Color(0xFF4338CA)],
                 onTap: () =>
                     _push(context, const QuestionManagerSubjectsScreen()),
+              ),
+              _FeatureItemData(
+                icon: Icons.auto_awesome_rounded,
+                title: s.importWithAi,
+                gradientColors: const [Color(0xFFCCFBF1), Color(0xFF99F6E4)],
+                iconGradient: const [Color(0xFF0D9488), Color(0xFF0F766E)],
+                onTap: () => showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (_) => const AiImportSheet(),
+                ),
               ),
             ],
           ),
@@ -1146,9 +1159,9 @@ class _FeatureGridContainer extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          mainAxisSpacing: 20,
+          mainAxisSpacing: 14,
           crossAxisSpacing: 8,
-          childAspectRatio: 0.88,
+          childAspectRatio: 0.78,
         ),
         itemBuilder: (context, index) => _FeatureGridTile(item: items[index]),
       ),

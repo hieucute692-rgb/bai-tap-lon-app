@@ -241,4 +241,33 @@ class AppStrings {
   String get correctIndexLabel => _t('Đáp án đúng (0 - 3)', 'Correct index (0 - 3)');
   String get explanationViLabel => _t('Giải thích (VI)', 'Explanation (VI)');
   String get explanationEnLabel => _t('Giải thích (EN)', 'Explanation (EN)');
+// ---- Nhập câu hỏi bằng AI ----
+  String get importWithAi => _t('Nhập AI', 'AI Import');
+  String get aiEndpointTitle => _t('Máy chủ AI (Backend URL)', 'AI Backend URL');
+  String get aiEndpointHint => _t(
+    'Ví dụ: http://10.0.2.2:8000/api/questions/import',
+    'e.g. http://10.0.2.2:8000/api/questions/import',
+  );
+  String get aiEndpointSubtitle => _t(
+    'API key nằm trên máy chủ của bạn, không lưu trong ứng dụng',
+    'API key stays on your backend server, never inside the app',
+  );
+  String get aiEndpointNotConfigured => _t(
+    'Chưa nhập URL máy chủ AI. Hãy cấu hình trong Cài đặt trước.',
+    'AI backend URL is empty. Configure it in Settings first.',
+  );
+  String get pickSourceFile => _t('Chọn file (Ảnh, PDF, TXT)', 'Choose file (Image, PDF, TXT)');
+  String get noFileSelected => _t('Chưa chọn tệp nào', 'No file selected');
+  String get targetSubjectMode => _t('Lưu câu hỏi vào', 'Save questions to');
+  String get existingSubjectOption => _t('Môn đã có', 'Existing subject');
+  String get newSubjectOption => _t('Tạo môn mới', 'Create new subject');
+  String get startAiImport => _t('Phân tích & Lưu JSON', 'Extract & Save JSON');
+  String get aiProcessingNote => _t(
+    'Đang gửi tài liệu lên AI để trích xuất, dịch Anh–Việt, thêm đáp án & giải thích...',
+    'Sending file to AI to extract, translate EN–VI, add answers & explanations...',
+  );
+  String aiImportSuccess(int count, String subjectName) => _t(
+    'Đã thêm $count câu hỏi vào "$subjectName"',
+    'Added $count questions to "$subjectName"',
+  );
 }

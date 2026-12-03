@@ -202,6 +202,8 @@ class SettingsScreen extends StatelessWidget {
                   },
                 ),
               ),
+              const SizedBox(height: 14),
+              _AiEndpointSettingCard(settings: settings),
             ],
           ),
         ),
@@ -360,6 +362,84 @@ class _GradientOptionButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _AiEndpointSettingCard extends StatefulWidget {
+  const _AiEndpointSettingCard({required this.settings});
+
+  final SettingsController settings;
+
+  @override
+  State<_AiEndpointSettingCard> createState() => _AiEndpointSettingCardState();
+}
+
+class _AiEndpointSettingCardState extends State<_AiEndpointSettingCard> {
+  late final TextEditingController _urlCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _urlCtrl = TextEditingController(text: widget.settings.aiImportUrl);
+  }
+
+  @override
+  void dispose() {
+    _urlCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.settings.strings;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scheme = Theme.of(context).colorScheme;
+
+    return _SettingGroupCard(
+      icon: Icons.auto_awesome_rounded,
+      iconBg: const [Color(0xFFCCFBF1), Color(0xFF99F6E4)],
+      iconFg: const [Color(0xFF0D9488), Color(0xFF0F766E)],
+      title: s.aiEndpointTitle,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            s.aiEndpointSubtitle,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: const Color(0xFF64748B),
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _urlCtrl,
+            keyboardType: TextInputType.url,
+            decoration: InputDecoration(
+              hintText: s.aiEndpointHint,
+              filled: true,
+              fillColor: isDark
+                  ? scheme.surfaceContainerHigh
+                  : const Color(0xFFF6F7FB),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            onPressed: () async {
+              await widget.settings.setAiImportUrl(_urlCtrl.text);
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(s.savedSuccess)));
+            },
+            icon: const Icon(Icons.save_rounded, size: 18),
+            label: Text(s.save),
+          ),
+        ],
       ),
     );
   }
