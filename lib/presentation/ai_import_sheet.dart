@@ -21,7 +21,6 @@ class AiImportSheet extends StatefulWidget {
 class _AiImportSheetState extends State<AiImportSheet> {
   PlatformFile? _pickedFile;
   bool _createNewSubject = false;
-  SubjectItem? _selectedSubject;
   final TextEditingController _newSubjectCtrl = TextEditingController();
   bool _isSubmitting = false;
   String? _errorText;
@@ -43,6 +42,15 @@ class _AiImportSheetState extends State<AiImportSheet> {
   void dispose() {
     _newSubjectCtrl.dispose();
     super.dispose();
+  }
+
+  String? _resolveSelectedSubjectId(List<SubjectItem> subjects) {
+    if (subjects.isEmpty) return null;
+    if (_selectedSubjectId != null &&
+        subjects.any((sub) => sub.id == _selectedSubjectId)) {
+      return _selectedSubjectId;
+    }
+    return subjects.first.id;
   }
 
   Future<void> _pickFile() async {
@@ -79,27 +87,38 @@ class _AiImportSheetState extends State<AiImportSheet> {
       setState(() => _errorText = s.noFileSelected);
       return;
     }
-    if (_createNewSubject && _newSubjectCtrl.text.trim().isEmpty) {
+
+    final newSubjectName = _newSubjectCtrl.text.trim();
+    final resolvedSubjectId = _resolveSelectedSubjectId(bankCtrl.subjects);
+
+    if (_createNewSubject && newSubjectName.isEmpty) {
       setState(() => _errorText = s.subjectName);
       return;
     }
-    if (!_createNewSubject && _selectedSubject == null) {
+    if (!_createNewSubject && resolvedSubjectId == null) {
       setState(() => _errorText = s.selectSubject);
       return;
     }
 
     setState(() {
+      _selectedSubjectId = resolvedSubjectId;
       _isSubmitting = true;
       _errorText = null;
     });
 
     try {
+      final existingSubject = _createNewSubject
+          ? null
+          : bankCtrl.subjects.firstWhere(
+            (sub) => sub.id == resolvedSubjectId,
+        orElse: () => throw StateError('Không tìm thấy môn học đã chọn'),
+      );
+
+      final subjectName =
+      _createNewSubject ? newSubjectName : existingSubject!.name;
+
       final uri = Uri.parse(endpoint);
       final req = http.MultipartRequest('POST', uri);
-
-      final subjectName = _createNewSubject
-          ? _newSubjectCtrl.text.trim()
-          : _selectedSubject!.name;
       req.fields['subject_name'] = subjectName;
 
       final file = _pickedFile!;
@@ -135,10 +154,7 @@ class _AiImportSheetState extends State<AiImportSheet> {
         await bankCtrl.createSubject(subjectName, switchToNew: true);
         targetSubject = bankCtrl.currentSubject!;
       } else {
-        targetSubject = bankCtrl.subjects.firstWhere(
-              (sub) => sub.id == _selectedSubjectId,
-          orElse: () => throw StateError('Không tìm thấy môn học đã chọn'),
-        );
+        targetSubject = existingSubject!;
       }
 
       final existing = await bankCtrl.loadQuestionsFor(targetSubject);
@@ -162,7 +178,9 @@ class _AiImportSheetState extends State<AiImportSheet> {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text(s.aiImportSuccess(addedCount, targetSubject.name))),
+          SnackBar(
+            content: Text(s.aiImportSuccess(addedCount, targetSubject.name)),
+          ),
         );
     } catch (e) {
       if (!mounted) return;
@@ -209,9 +227,7 @@ class _AiImportSheetState extends State<AiImportSheet> {
     final settings = context.watch<SettingsController>();
     final bankCtrl = context.watch<QuestionBankController>();
     final s = settings.strings;
-    final validSelectedId = bankCtrl.subjects.any((s) => s.id == _selectedSubjectId)
-        ? _selectedSubjectId
-        : (bankCtrl.subjects.isNotEmpty ? bankCtrl.subjects.first.id : null);
+    final validSelectedId = _resolveSelectedSubjectId(bankCtrl.subjects);
 
     return SafeArea(
       child: Padding(
